@@ -22,6 +22,11 @@
 <div class="field"><input id="u" type="url" inputmode="url" placeholder="https://x.com/user/status/..." autocomplete="off" aria-label="Video link"><button id="p" class="ghost round" type="button" aria-label="Paste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button></div>
 <button id="go" class="full" type="button">Find video</button>
 <p id="st" class="status" role="status"></p><p id="err" class="error" role="alert"></p>
+<div id="dl-progress" class="download-progress" hidden role="status" aria-live="polite">
+ <div class="progress-heading"><span id="dl-progress-label">Preparing your download...</span><span id="dl-spinner" class="progress-spinner" aria-hidden="true"></span></div>
+ <div class="progress-track" aria-hidden="true"><div id="dl-fill" class="progress-fill"></div></div>
+ <p id="dl-progress-detail" class="progress-detail">Please keep this page open.</p>
+</div>
 <div id="res" class="card" hidden><img id="th" alt="" referrerpolicy="no-referrer"><div class="b"><h3 id="t"></h3><p id="m" class="m"></p>
 <div class="row"><button id="v" type="button">Save video</button><button id="a" class="ghost" type="button">Audio only (MP3)</button></div></div></div>
 <div id="after" class="after" hidden><p id="at"></p><button id="sh" class="ghost" type="button">Share</button></div>
@@ -91,6 +96,19 @@ const HK="dl-history";
 function hget(){try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return[]}}
 function hset(a){try{localStorage.setItem(HK,JSON.stringify(a.slice(0,50)))}catch(e){}}
 function setBusy(b){busy=b;$("v").disabled=$("a").disabled=b;document.querySelectorAll(".hb").forEach(x=>{x.disabled=b})}
+let progressHideTimer=null;
+function downloadProgress(label,detail,state){
+ const box=$("dl-progress");
+ clearTimeout(progressHideTimer);
+ box.hidden=false;
+ box.classList.remove("done","failed");
+ $("dl-progress-label").textContent=label;
+ $("dl-progress-detail").textContent=detail;
+ $("dl-spinner").hidden=!!state;
+ if(state==="success")box.classList.add("done");
+ if(state==="error")box.classList.add("failed");
+ if(state)progressHideTimer=setTimeout(()=>{box.hidden=true},3500);
+}
 function hrender(){const a=hget(),ul=$("hlist");ul.textContent="";
  $("hempty").hidden=a.length>0;$("hclear").hidden=!a.length;
  a.forEach(e=>{const li=document.createElement("li"),d=document.createElement("div"),s=document.createElement("strong"),m=document.createElement("span"),r=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");
@@ -132,11 +150,12 @@ function setupShare(btn,e){
 function started(t){return document.cookie.split("; ").indexOf("dlstart="+t)>-1}
 function save(audio,url,meta,again){
  if(busy||!url)return;
- setBusy(true);msg("Preparing your download. This can take up to a minute.");
+ setBusy(true);msg("");downloadProgress("Preparing your download...","This can take up to a minute. Please keep this page open.");
  const tok=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const fr=document.createElement("iframe");fr.hidden=true;fr.setAttribute("aria-hidden","true");
  const t0=Date.now();let over=false,timer;
  const end=(text,err)=>{if(over)return;over=true;clearInterval(timer);setBusy(false);
+  downloadProgress(err?"Download failed":"Download started",err?text:"Your browser should save the file now.",err?"error":"success");
   if(err)msg(text,true);else{
    const l=hget().filter(x=>!(x.url===url&&x.audio===audio));
    l.unshift({url:url,audio:audio,title:(meta&&meta.title)||"Video",site:(meta&&meta.site)||"",size:(meta&&(audio?meta.asize:meta.vsize))||0,t:Date.now()});

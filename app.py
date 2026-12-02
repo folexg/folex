@@ -96,13 +96,40 @@ def download():
     tmp = tempfile.mkdtemp()
     opts = {"quiet": True, "noplaylist": True, "outtmpl": os.path.join(tmp, "%(title).80s.%(ext)s"),
             "format": "bestaudio/best" if audio else VIDEO_FMT,
-            "merge_output_format": "mp4"}
+            "merge_output_format": "mp4",
+            # Download HLS/DASH fragments in parallel instead of one at a time.
+            "concurrent_fragment_downloads": 8,
+            "buffersize": 1024 * 1024,
+            "retries": 5,
+            "fragment_retries": 10,
+            "file_access_retries": 3}
     if audio:
         opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}]
     try:
-        with yt_dlp.YoutubeDL(opts) as y:
-            y.extract_info(url, download=True)
-        f = os.path.join(tmp, os.listdir(tmp)[0])
+        # aria2c can split supported HTTP downloads across multiple connections.
+        fast_opts = {**opts,
+                     "external_downloader": {"http": "aria2c", "https": "aria2c"},
+                     "external_downloader_args": {
+                         "aria2c": ["-c", "-j", "8", "-x", "8", "-s", "8",
+                                    "-k", "1M", "--file-allocation=none"]}}
+        try:
+            with yt_dlp.YoutubeDL(fast_opts) as y:
+                y.extract_info(url, download=True)
+        except Exception:
+            # Some hosts reject external downloaders; retry with yt-dlp's native client.
+            for name in os.listdir(tmp):
+                path = os.path.join(tmp, name)
+                if os.path.isfile(path) or os.path.islink(path):
+                    os.remove(path)
+                elif os.path.isdir(path):
+                    shutil.rmtree(path, ignore_errors=True)
+            with yt_dlp.YoutubeDL(opts) as y:
+                y.extract_info(url, download=True)
+        files = [os.path.join(tmp, name) for name in os.listdir(tmp)
+                 if os.path.isfile(os.path.join(tmp, name))]
+        if not files:
+            raise RuntimeError("No output file was created")
+        f = max(files, key=os.path.getsize)
     except Exception:
         shutil.rmtree(tmp, ignore_errors=True)
         return "Download failed", 422

@@ -194,10 +194,68 @@ if("serviceWorker"in navigator){
 
 hrender();
 
-// Floating glass quick actions
-$("floating-actions"); // no-op guard for older cached markup
-document.querySelector(".floating-icons").addEventListener("click",async e=>{
+// Floating glass quick actions: draggable with positions remembered on this device.
+const floatingNav=document.querySelector(".floating-icons");
+const FLOAT_POS_KEY="folex-floating-icon-positions";
+let dragState=null, suppressIconClick=false;
+function loadFloatingPositions(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(FLOAT_POS_KEY)||"{}");
+  floatingNav.querySelectorAll(".float-icon").forEach(btn=>{
+   const p=saved[btn.dataset.action];
+   if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
+    btn.style.left=Math.max(0,Math.min(innerWidth-btn.offsetWidth,p.x))+"px";
+    btn.style.top=Math.max(0,Math.min(innerHeight-btn.offsetHeight,p.y))+"px";
+    btn.style.right="auto";btn.style.bottom="auto";
+   }
+  });
+ }catch(e){}
+}
+function saveFloatingPositions(){
+ try{
+  const saved={};
+  floatingNav.querySelectorAll(".float-icon").forEach(btn=>{
+   if(btn.style.left&&btn.style.top)saved[btn.dataset.action]={x:parseFloat(btn.style.left),y:parseFloat(btn.style.top)};
+  });
+  localStorage.setItem(FLOAT_POS_KEY,JSON.stringify(saved));
+ }catch(e){}
+}
+floatingNav.querySelectorAll(".float-icon").forEach(btn=>{
+ btn.addEventListener("pointerdown",e=>{
+  if(e.button!==0&&e.pointerType==="mouse")return;
+  const r=btn.getBoundingClientRect();
+  dragState={btn,id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top,moved:false};
+  btn.setPointerCapture(e.pointerId);
+ });
+ btn.addEventListener("pointermove",e=>{
+  if(!dragState||dragState.btn!==btn||dragState.id!==e.pointerId)return;
+  const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+  if(!dragState.moved&&Math.hypot(dx,dy)<5)return;
+  dragState.moved=true;suppressIconClick=true;
+  const x=Math.max(0,Math.min(innerWidth-btn.offsetWidth,dragState.left+dx));
+  const y=Math.max(0,Math.min(innerHeight-btn.offsetHeight,dragState.top+dy));
+  btn.style.left=x+"px";btn.style.top=y+"px";btn.style.right="auto";btn.style.bottom="auto";
+ });
+ const finish=e=>{
+  if(!dragState||dragState.btn!==btn||dragState.id!==e.pointerId)return;
+  const moved=dragState.moved;dragState=null;
+  if(moved){saveFloatingPositions();setTimeout(()=>{suppressIconClick=false},0)}
+ };
+ btn.addEventListener("pointerup",finish);btn.addEventListener("pointercancel",finish);
+});
+loadFloatingPositions();
+addEventListener("resize",()=>{
+ floatingNav.querySelectorAll(".float-icon").forEach(btn=>{
+  if(btn.style.left&&btn.style.top){
+   btn.style.left=Math.max(0,Math.min(innerWidth-btn.offsetWidth,parseFloat(btn.style.left)))+"px";
+   btn.style.top=Math.max(0,Math.min(innerHeight-btn.offsetHeight,parseFloat(btn.style.top)))+"px";
+  }
+ });
+ saveFloatingPositions();
+});
+floatingNav.addEventListener("click",async e=>{
  const btn=e.target.closest("button[data-action]");if(!btn||btn.disabled)return;
+ if(suppressIconClick){e.preventDefault();e.stopImmediatePropagation();return;}
  const action=btn.dataset.action;
  if(action==="focus"){$("u").focus();return}
  if(action==="download"){if(cur)save(false,cur,curMeta);else{$("u").focus();msg("Paste a video link first.")}return}

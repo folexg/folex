@@ -198,3 +198,28 @@ main{z-index:2}
 .float-icon{animation:none!important;will-change:left,top;cursor:grab}
 .float-icon:active{cursor:grabbing}
 body::before,body::after{animation:none!important;transform:none!important}
+
+
+/* Static page mode: remove visual motion and scrolling parallax entirely. */
+html,body{scroll-behavior:auto!important}
+body::before,body::after{display:none!important;animation:none!important;transform:none!important;filter:none!important}
+*,*::before,*::after{
+ animation:none!important;
+ scroll-behavior:auto!important;
+}
+main,.install,.card,.after,.how,.doc,.tabs,.field,.files li,
+h1,h2,h3,p,span,a,li,label,input,button,footer{
+ transform:none!important;
+}
+.install,.card,.after,.how,.doc,.tabs,.download-progress,.field,.files li,
+input[type=url],button,.float-icon{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+.float-icon{
+ transition:none!important;
+ animation:none!important;
+ transform:none!important;
+ will-change:auto!important;
+}
+.float-icon:hover,.float-icon:active{transform:none!important;filter:none!important}

@@ -128,14 +128,7 @@ h1,h2,h3,p,span,a,li,label,input,button,footer{
  transform:none!important;
 }
 .install,.card,.after,.how,.doc,.tabs,.download-progress,.field,.files li,
-input[type=url],button,.float-icon{
+input[type=url],button{
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
-.float-icon{
- transition:none!important;
- animation:none!important;
- transform:none!important;
- will-change:auto!important;
-}
-.float-icon:hover,.float-icon:active{transform:none!important;filter:none!important}

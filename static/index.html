@@ -190,4 +190,23 @@ hrender();
 
 const sh=q.get("url")||q.get("text");
 if(sh){const m=sh.match(/https?:\/\/\S+/);$("u").value=m?m[0]:sh;go()}
+
+if(!sh){
+ // Best-effort clipboard prefill. Browsers can deny clipboard reads without a gesture.
+ setTimeout(async()=>{
+  const input=$("u");
+  if(document.hidden || input.value) return;
+  input.focus({preventScroll:true});
+  try{
+   if(navigator.clipboard && window.isSecureContext){
+    const copied=(await navigator.clipboard.readText()).trim();
+    const match=copied.match(/https?:\/\/[^\s]+/i);
+    if(match){
+     input.value=match[0].replace(/[),.;]+$/,"");
+     msg("Copied link detected. Ready to download.");
+    }
+   }
+  }catch(e){ /* Keep manual Paste available when permission is unavailable. */ }
+ },250);
+}
 </script></main></body></html>

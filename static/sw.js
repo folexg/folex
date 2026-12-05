@@ -1,4 +1,4 @@
-const CACHE = "download-v2";
+const CACHE = "download-v3";
 const SHELL = ["/", "/privacy", "/terms", "/manifest.json", "/static/style.css", "/static/icon-192.png", "/static/icon-512.png", "/favicon.ico"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

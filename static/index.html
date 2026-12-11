@@ -67,6 +67,28 @@ const $=id=>document.getElementById(id);
 let busy=false,cur=null,curMeta=null;
 const q=new URLSearchParams(location.search);
 
+function setPlatformTheme(site){
+ const s=String(site||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const themes=[
+  ["x",/^(twitter|x|twittervideo|twitterstatus)$/],
+  ["facebook",/facebook|fbwatch|fbvideo/],
+  ["instagram",/instagram/],
+  ["tiktok",/tiktok/],
+  ["youtube",/youtube|youtu/],
+  ["snapchat",/snapchat/],
+  ["reddit",/reddit/],
+  ["vimeo",/vimeo/],
+  ["twitch",/twitch/],
+  ["pinterest",/pinterest/],
+  ["threads",/threads/]
+ ];
+ const match=themes.find(([,re])=>re.test(s));
+ const platform=match?match[0]:"";
+ document.documentElement.dataset.platform=platform;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=({x:"#000000",facebook:"#1877f2",instagram:"#c13584",tiktok:"#111111",youtube:"#ff0033",snapchat:"#fffc00",reddit:"#ff4500",vimeo:"#1ab7ea",twitch:"#9146ff",pinterest:"#e60023",threads:"#101010"})[platform]||"#1f3bff";
+}
+
 function show(w){const h=w==="history";
  $("tab-links").setAttribute("aria-selected",String(!h));$("tab-history").setAttribute("aria-selected",String(h));
  $("tab-links").tabIndex=h?-1:0;$("tab-history").tabIndex=h?0:-1;$("panel-links").hidden=h;$("panel-history").hidden=!h}
@@ -74,12 +96,12 @@ $("tab-links").onclick=()=>show("links");$("tab-history").onclick=()=>show("hist
 document.querySelector(".tabs").onkeydown=e=>{if(e.key==="ArrowRight"){show("history");$("tab-history").focus()}if(e.key==="ArrowLeft"){show("links");$("tab-links").focus()}};
 
 function msg(t,err){$("st").textContent=$("hst").textContent=err?"":t;$("err").textContent=$("herr").textContent=err?t:""}
-function reset(){$("u").value="";$("res").hidden=true;cur=null;curMeta=null;history.replaceState(null,"","/");$("u").focus()}
+function reset(){$("u").value="";$("res").hidden=true;cur=null;curMeta=null;setPlatformTheme("");history.replaceState(null,"","/");$("u").focus()}
 $("p").onclick=async()=>{try{$("u").value=await navigator.clipboard.readText();go()}catch(e){$("u").focus()}};
 $("go").onclick=go;$("u").onkeydown=e=>{if(e.key==="Enter")go()};$("u").onfocus=()=>$("u").select();
 
 async function go(){
- const url=$("u").value.trim();msg("");$("res").hidden=true;$("after").hidden=true;
+ const url=$("u").value.trim();msg("");$("res").hidden=true;$("after").hidden=true;setPlatformTheme("");
  if(!url){msg("Paste a link first.",true);return}
  $("go").textContent="Checking link";$("go").disabled=true;
  try{
@@ -88,7 +110,7 @@ async function go(){
   $("t").textContent=d.title;
   $("m").textContent=[d.site,d.duration?Math.round(d.duration)+" sec":"",d.vsize?"Video about "+fsz(d.vsize):"",d.asize?"Audio about "+fsz(d.asize):""].filter(Boolean).join(", ");
   $("th").src=d.thumb||"";$("th").style.display=d.thumb?"block":"none";
-  cur=url;curMeta={title:d.title,site:d.site,vsize:d.vsize,asize:d.asize};$("res").hidden=false;
+  cur=url;curMeta={title:d.title,site:d.site,vsize:d.vsize,asize:d.asize};setPlatformTheme(d.site);$("res").hidden=false;
  }catch(x){msg(x.name==="TypeError"?"No connection. Check your internet and try again.":x.message,true)}
  $("go").textContent="Find video";$("go").disabled=false;
 }

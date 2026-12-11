@@ -132,3 +132,29 @@ input[type=url],button{
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
+
+
+/* Platform-aware liquid-glass themes: applied only after a video is found. */
+html{background:radial-gradient(75vmax 70vmax at 8% 0%,var(--b1),transparent 62%),radial-gradient(65vmax 65vmax at 100% 25%,var(--b2),transparent 64%),radial-gradient(65vmax 65vmax at 60% 100%,var(--b3),transparent 64%),var(--bg)!important}
+html[data-platform="x"]{--bg:#080808;--ink:#f7f7f7;--mut:#a8a8a8;--ac:#ffffff;--btn:#171717;--b1:rgba(255,255,255,.16);--b2:rgba(120,120,120,.13);--b3:rgba(255,255,255,.08);--glass-surface:rgba(28,28,28,.48);--glass-highlight:rgba(255,255,255,.16);--glass-border:rgba(255,255,255,.2)}
+html[data-platform="facebook"]{--bg:#071b38;--ink:#f5f8ff;--mut:#b7c9e5;--ac:#4595ff;--btn:#1877f2;--b1:rgba(24,119,242,.52);--b2:rgba(63,151,255,.28);--b3:rgba(15,65,145,.28)}
+html[data-platform="instagram"]{--bg:#260d2b;--ink:#fff7ff;--mut:#e0c7e2;--ac:#ed55a5;--btn:#c13584;--b1:rgba(193,53,132,.5);--b2:rgba(245,96,64,.32);--b3:rgba(131,58,180,.35)}
+html[data-platform="tiktok"]{--bg:#080d12;--ink:#f5fbff;--mut:#b9c6ce;--ac:#25f4ee;--btn:#111820;--b1:rgba(37,244,238,.26);--b2:rgba(254,44,85,.28);--b3:rgba(255,255,255,.08);--glass-surface:rgba(18,24,30,.5);--glass-highlight:rgba(255,255,255,.16);--glass-border:rgba(255,255,255,.2)}
+html[data-platform="youtube"]{--bg:#260909;--ink:#fff7f7;--mut:#e4c2c2;--ac:#ff4545;--btn:#e62117;--b1:rgba(255,0,0,.4);--b2:rgba(190,20,20,.28);--b3:rgba(255,100,80,.2)}
+html[data-platform="snapchat"]{--bg:#292500;--ink:#fffde7;--mut:#e6df9a;--ac:#ffeb00;--btn:#e6d400;--on:#171500;--b1:rgba(255,252,0,.42);--b2:rgba(255,235,0,.22);--b3:rgba(255,255,255,.08)}
+html[data-platform="reddit"]{--bg:#281006;--ink:#fff8f4;--mut:#e4c8b9;--ac:#ff6534;--btn:#ff4500;--b1:rgba(255,69,0,.45);--b2:rgba(255,130,65,.24);--b3:rgba(150,40,10,.2)}
+html[data-platform="vimeo"]{--bg:#061d28;--ink:#f2fbff;--mut:#b5d5e2;--ac:#1ab7ea;--btn:#087eae;--b1:rgba(26,183,234,.4);--b2:rgba(0,130,190,.25);--b3:rgba(70,220,240,.16)}
+html[data-platform="twitch"]{--bg:#180d2d;--ink:#faf6ff;--mut:#d0c1e8;--ac:#b58aff;--btn:#9146ff;--b1:rgba(145,70,255,.45);--b2:rgba(180,120,255,.25);--b3:rgba(75,35,140,.2)}
+html[data-platform="pinterest"]{--bg:#28070d;--ink:#fff7f8;--mut:#e5c2c7;--ac:#ff5265;--btn:#e60023;--b1:rgba(230,0,35,.42);--b2:rgba(255,70,90,.22);--b3:rgba(130,0,20,.2)}
+html[data-platform="threads"]{--bg:#090909;--ink:#f7f7f7;--mut:#aaa;--ac:#fff;--btn:#202020;--b1:rgba(255,255,255,.15);--b2:rgba(140,140,140,.12);--b3:rgba(255,255,255,.07);--glass-surface:rgba(28,28,28,.48);--glass-highlight:rgba(255,255,255,.16);--glass-border:rgba(255,255,255,.2)}
+@media(prefers-color-scheme:light){
+ html[data-platform="facebook"],html[data-platform="instagram"],html[data-platform="youtube"],html[data-platform="reddit"],html[data-platform="vimeo"],html[data-platform="twitch"],html[data-platform="pinterest"]{color-scheme:dark}
+}
+@media(prefers-color-scheme:dark){
+ html[data-platform="snapchat"]{--ink:#fffde7;--mut:#e6df9a}
+}
+html[data-platform] .install,html[data-platform] .card,html[data-platform] .after,html[data-platform] .how,html[data-platform] .doc,html[data-platform] .tabs,html[data-platform] .download-progress,html[data-platform] .field,html[data-platform] .files li,html[data-platform] button.ghost{
+ -webkit-backdrop-filter:blur(26px) saturate(185%)!important;
+ backdrop-filter:blur(26px) saturate(185%)!important;
+}
+html[data-platform] button:not(.ghost):not(.tabs button){box-shadow:inset 2px 2px 3px rgba(255,255,255,.45),inset -2px -2px 3px rgba(255,255,255,.16),inset 0 0 16px rgba(255,255,255,.14),0 10px 24px color-mix(in srgb,var(--btn) 34%,transparent)}
